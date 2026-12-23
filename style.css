@@ -1,0 +1,152 @@
+
+/* =================================
+   TEMA UTAMA
+================================= */
+
+:root {
+    --maroon: #702d3b;
+    --maroon-dark: #51202d;
+    --cream: #fbf7f0;
+    --pink: #ead1d5;
+    --pink-light: #f6e9e9;
+    --text: #382b2e;
+    --muted: #817176;
+    --white: #ffffff;
+}
+
+/* =================================
+   BACKGROUND DAN FONT
+================================= */
+
+.stApp {
+    background-color: var(--cream);
+    color: var(--text);
+    font-family: "Segoe UI", sans-serif;
+}
+
+.block-container {
+    padding-top: 2.5rem;
+    padding-bottom: 3rem;
+    max-width: 1150px;
+}
+
+/* =================================
+   JUDUL
+================================= */
+
+h1 {
+    color: var(--maroon) !important;
+    font-weight: 750 !important;
+    letter-spacing: -1px;
+}
+
+h2, h3 {
+    color: var(--maroon-dark) !important;
+    font-weight: 650 !important;
+}
+
+p, label {
+    color: var(--text);
+}
+
+/* =================================
+   SIDEBAR
+================================= */
+
+[data-testid="stSidebar"] {
+    background-color: var(--maroon-dark);
+}
+
+[data-testid="stSidebar"] * {
+    color: var(--white) !important;
+}
+
+[data-testid="stSidebar"] h1 {
+    color: var(--white) !important;
+}
+
+/* =================================
+   TOMBOL
+================================= */
+
+.stButton > button {
+    background-color: var(--maroon);
+    color: var(--white);
+    border: none;
+    border-radius: 10px;
+    padding: 0.65rem 1.4rem;
+    font-weight: 650;
+    transition: 0.2s ease;
+}
+
+.stButton > button:hover {
+    background-color: var(--maroon-dark);
+    color: var(--white);
+    border: none;
+    transform: translateY(-2px);
+}
+
+/* =================================
+   INPUT DAN SELECTBOX
+================================= */
+
+.stSelectbox div[data-baseweb="select"] > div {
+    background-color: var(--white);
+    border-color: var(--pink);
+    border-radius: 9px;
+}
+
+.stTextInput input {
+    border-radius: 9px;
+}
+
+[data-testid="stCheckbox"] label {
+    color: var(--text) !important;
+}
+
+/* =================================
+   KARTU DAN CONTAINER
+================================= */
+
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: var(--white);
+    border: 1px solid var(--pink);
+    border-radius: 14px;
+    padding: 12px;
+}
+
+/* =================================
+   TABEL
+================================= */
+
+[data-testid="stDataFrame"] {
+    border: 1px solid var(--pink);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+/* =================================
+   ALERT
+================================= */
+
+[data-testid="stAlert"] {
+    border-radius: 10px;
+}
+
+/* =================================
+   GARIS PEMBATAS
+================================= */
+
+hr {
+    border-color: var(--pink);
+    margin-top: 1.2rem;
+    margin-bottom: 1.2rem;
+}
+
+/* =================================
+   FOOTER
+================================= */
+
+footer {
+    visibility: hidden;
+}
