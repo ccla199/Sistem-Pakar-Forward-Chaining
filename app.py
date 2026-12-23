@@ -120,65 +120,27 @@ prefix_aktivitas = {
 # =====================================
 
 def ambil_tahapan(nama_aktivitas):
+    kode_aktivitas = {
+        "Eating": "NO1",
+        "Drinking": "NO2",
+        "Brushing Teeth": "NO3",
+        "Dressing": "NO4",
+        "Taking Off Clothes": "NO5"
+    }
 
-    prefix = prefix_aktivitas[nama_aktivitas]
+    kode = kode_aktivitas[nama_aktivitas]
 
-    kolom_kode = None
-
-    for kolom in data_gejala.columns:
-
-        nilai = (
-            data_gejala[kolom]
-            .astype(str)
-            .str.strip()
-        )
-
-        cocok = nilai.str.fullmatch(
-            prefix + r"\d+",
-            case=False
-        )
-
-        if cocok.any():
-            kolom_kode = kolom
-            break
-
-    if kolom_kode is None:
-        raise ValueError(
-            "Kolom kode tahapan tidak ditemukan pada Data_Gejala.xlsx."
-        )
-
-    kolom_nama = None
-
-    for kolom in data_gejala.columns:
-
-        if kolom == kolom_kode:
-            continue
-
-        nilai = data_gejala[kolom].dropna().astype(str)
-
-        if len(nilai) > 0:
-            kolom_nama = kolom
-            break
+    tahapan = data_gejala[
+        data_gejala["Kode Aktivitas"] == kode
+    ]
 
     hasil = []
 
-    for _, baris in data_gejala.iterrows():
-
-        kode = str(baris[kolom_kode]).strip()
-
-        if re.fullmatch(prefix + r"\d+", kode, re.IGNORECASE):
-
-            if kolom_nama is not None:
-                nama = str(baris[kolom_nama]).strip()
-            else:
-                nama = kode
-
-            hasil.append({
-                "kode": kode,
-                "nama": nama
-            })
-
-    hasil.sort(key=lambda x: int(re.search(r"\d+", x["kode"]).group()))
+    for _, baris in tahapan.iterrows():
+        hasil.append({
+            "kode": baris["Kode Tahapan"],
+            "nama": baris["Nama Tahapan Aktivitas"]
+        })
 
     return hasil
 
@@ -452,74 +414,6 @@ if st.button("Lihat Hasil Klasifikasi", type="primary"):
 # =====================================
 # 8. PROSES SISTEM PAKAR
 # =====================================
-
-if st.button("Proses Klasifikasi", type="primary"):
-
-    if len(jawaban_prompt) != len(tahapan):
-
-        st.warning(
-            "Lengkapi pilihan jenis bantuan pada seluruh tahapan."
-        )
-
-    else:
-
-        aturan = aturan_aktivitas[nama_aktivitas]
-
-        hasil_fakta, aturan_digunakan, kesimpulan = (
-            forward_chaining(fakta_awal, aturan)
-        )
-
-        physical, gestural, verbal = (
-            hitung_persentase_prompt(jawaban_prompt)
-        )
-
-        st.divider()
-        st.header("Hasil Pemeriksaan")
-
-        st.subheader("1. Hasil Forward Chaining")
-
-        st.write("Aktivitas:", nama_aktivitas)
-
-        st.write(
-            "Aturan yang dijalankan:",
-            aturan_digunakan
-        )
-
-        st.write(
-            "Kesimpulan baru:",
-            kesimpulan
-        )
-
-        if "Displaying Classification Result" in hasil_fakta:
-
-            st.success("Aktivitas mencapai tahap klasifikasi.")
-
-            st.subheader("2. Persentase Jenis Bantuan")
-
-            hasil_persentase = pd.DataFrame({
-                "Jenis Bantuan": [
-                    "Physical",
-                    "Gestural",
-                    "Verbal"
-                ],
-                "Persentase": [
-                    physical,
-                    gestural,
-                    verbal
-                ]
-            })
-
-            hasil_persentase["Persentase"] = (
-                hasil_persentase["Persentase"].round(2)
-            )
-
-            st.dataframe(
-                hasil_persentase,
-                use_container_width=True,
-                hide_index=True
-            )
-
-            st.subheader("3. Hasil Klasifikasi")
 
             hasil_klasifikasi = klasifikasi_kemandirian(
                 physical,
