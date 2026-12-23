@@ -409,36 +409,3 @@ if st.button("Lihat Hasil Klasifikasi", type="primary"):
     st.caption(
         "Hasil klasifikasi mengikuti ketentuan Tabel 4 jurnal."
     )
-
-
-# =====================================
-# 8. PROSES SISTEM PAKAR
-# =====================================
-
-            hasil_klasifikasi = klasifikasi_kemandirian(
-                physical,
-                gestural,
-                verbal
-            )
-
-            if hasil_klasifikasi:
-                for hasil in hasil_klasifikasi:
-                    st.success(f"Hasil klasifikasi: {hasil}")
-            else:
-                st.info(
-                    "Tidak ada kategori yang terpenuhi "
-                    "berdasarkan kondisi klasifikasi pada jurnal."
-                )
-
-        else:
-            st.warning(
-                "Aktivitas belum mencapai tahap "
-                "Displaying Classification Result "
-                "berdasarkan aturan pada file Excel."
-            )
-
-        st.caption(
-            "Klasifikasi mengikuti ketentuan pada Tabel 4 jurnal. "
-            "Jika lebih dari satu kategori terpenuhi, "
-            "semua kategori yang terpenuhi ditampilkan."
-        )
