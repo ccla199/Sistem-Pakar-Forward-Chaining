@@ -422,12 +422,8 @@ if st.button("Lihat Hasil Klasifikasi", type="primary"):
             )
 
             if hasil_klasifikasi:
-
                 for hasil in hasil_klasifikasi:
-                    st.success(
-                        f"Hasil klasifikasi: {hasil}"
-                    )
-
+                    st.success(f"Hasil klasifikasi: {hasil}")
             else:
                 st.info(
                     "Tidak ada kategori yang terpenuhi "
@@ -435,7 +431,6 @@ if st.button("Lihat Hasil Klasifikasi", type="primary"):
                 )
 
         else:
-
             st.warning(
                 "Aktivitas belum mencapai tahap "
                 "Displaying Classification Result "
