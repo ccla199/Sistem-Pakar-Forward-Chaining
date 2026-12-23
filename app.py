@@ -1,7 +1,6 @@
 
 import streamlit as st
 import pandas as pd
-import re
 
 st.set_page_config(
     page_title="Sistem Pakar Kemandirian Anak ASD",
@@ -22,6 +21,7 @@ def load_css(file_name):
         )
 
 load_css("style.css")
+
 
 # =====================================
 # 1. MEMUAT DATA EXCEL
@@ -105,21 +105,13 @@ aturan_aktivitas = {
     "Taking Off Clothes": aturan_taking_off
 }
 
-prefix_aktivitas = {
-    "Eating": "A",
-    "Drinking": "B",
-    "Brushing Teeth": "C",
-    "Dressing": "D",
-    "Taking Off Clothes": "E"
-}
-
 
 # =====================================
 # 3. MENGAMBIL DATA TAHAPAN
-#    DARI DATA GEJALA
 # =====================================
 
 def ambil_tahapan(nama_aktivitas):
+
     kode_aktivitas = {
         "Eating": "NO1",
         "Drinking": "NO2",
@@ -131,15 +123,16 @@ def ambil_tahapan(nama_aktivitas):
     kode = kode_aktivitas[nama_aktivitas]
 
     tahapan = data_gejala[
-        data_gejala["Kode Aktivitas"] == kode
+        data_gejala["Kode Aktivitas"].astype(str).str.strip() == kode
     ]
 
     hasil = []
 
     for _, baris in tahapan.iterrows():
+
         hasil.append({
-            "kode": baris["Kode Tahapan"],
-            "nama": baris["Nama Tahapan Aktivitas"]
+            "kode": str(baris["Kode Tahapan"]).strip(),
+            "nama": str(baris["Nama Tahapan Aktivitas"]).strip()
         })
 
     return hasil
@@ -193,25 +186,7 @@ def forward_chaining(fakta_awal, basis_aturan):
 
 
 # =====================================
-# 5. MENGHITUNG PERSENTASE PROMPT
-# =====================================
-
-def hitung_persentase_prompt(jawaban):
-
-    total = len(jawaban)
-
-    if total == 0:
-        raise ValueError("Jawaban prompt belum diisi.")
-
-    physical = jawaban.count("Physical") / total * 100
-    gestural = jawaban.count("Gestural") / total * 100
-    verbal = jawaban.count("Verbal") / total * 100
-
-    return physical, gestural, verbal
-
-
-# =====================================
-# 6. KLASIFIKASI BERDASARKAN TABEL 4
+# 5. KLASIFIKASI BERDASARKAN TABEL 4
 # =====================================
 
 def klasifikasi_kemandirian(physical, gestural, verbal):
@@ -232,9 +207,8 @@ def klasifikasi_kemandirian(physical, gestural, verbal):
     return hasil
 
 
-
 # =====================================
-# 7. TAMPILAN APLIKASI
+# 6. TAMPILAN APLIKASI
 # =====================================
 
 st.title("Sistem Pakar Kemandirian Anak ASD")
@@ -287,125 +261,135 @@ for i, item in enumerate(tahapan):
 
 
 # =====================================
-# 8. PROSES SISTEM PAKAR
+# 7. PROSES SISTEM PAKAR
 # =====================================
 
 if st.button("Lihat Hasil Klasifikasi", type="primary"):
 
-    # Mengubah jawaban kosong menjadi nilai 0
-    jawaban_valid = [
-        x for x in jawaban_prompt
-        if x != "Tidak diisi"
-    ]
-
     total_tahapan = len(tahapan)
 
-    physical = (
-        jawaban_valid.count("Physical")
-        / total_tahapan * 100
-    )
-
-    gestural = (
-        jawaban_valid.count("Gestural")
-        / total_tahapan * 100
-    )
-
-    verbal = (
-        jawaban_valid.count("Verbal")
-        / total_tahapan * 100
-    )
-
-    # Fakta Forward Chaining berasal dari tahapan
-    # yang memiliki jawaban jenis bantuan
-    fakta_awal = [
-        item["kode"]
-        for item, jawaban in zip(tahapan, jawaban_prompt)
-        if jawaban != "Tidak diisi"
-    ]
-
-    aturan = aturan_aktivitas[nama_aktivitas]
-
-    hasil_fakta, aturan_digunakan, kesimpulan = (
-        forward_chaining(fakta_awal, aturan)
-    )
-
-    st.divider()
-    st.header("Hasil Pemeriksaan")
-
-    st.subheader("1. Persentase Jenis Bantuan")
-
-    hasil_persentase = pd.DataFrame({
-        "Jenis Bantuan": [
-            "Physical",
-            "Gestural",
-            "Verbal"
-        ],
-        "Persentase": [
-            round(physical, 2),
-            round(gestural, 2),
-            round(verbal, 2)
-        ]
-    })
-
-    st.dataframe(
-        hasil_persentase,
-        use_container_width=True,
-        hide_index=True
-    )
-
-    st.write(
-        "Total tahapan:", total_tahapan
-    )
-
-    st.write(
-        "Tahapan tidak diisi:",
-        jawaban_prompt.count("Tidak diisi")
-    )
-
-    st.subheader("2. Hasil Forward Chaining")
-
-    st.write(
-        "Aturan yang dijalankan:",
-        aturan_digunakan
-    )
-
-    st.write(
-        "Kesimpulan baru:",
-        kesimpulan
-    )
-
-    if "Displaying Classification Result" in hasil_fakta:
-
-        st.success("Aktivitas mencapai tahap klasifikasi.")
-
-        st.subheader("3. Hasil Klasifikasi")
-
-        hasil_klasifikasi = klasifikasi_kemandirian(
-            physical,
-            gestural,
-            verbal
-        )
-
-        if hasil_klasifikasi:
-
-            for hasil in hasil_klasifikasi:
-                st.success(
-                    f"Hasil klasifikasi: {hasil}"
-                )
-
-        else:
-            st.info(
-                "Tidak ada kategori yang terpenuhi."
-            )
+    if total_tahapan == 0:
+        st.error("Tahapan aktivitas tidak ditemukan.")
 
     else:
 
-        st.warning(
-            "Aktivitas belum mencapai tahap "
-            "Displaying Classification Result "
-            "berdasarkan aturan pada file Excel."
+        # Menghitung persentase jenis bantuan
+
+        physical = (
+            jawaban_prompt.count("Physical")
+            / total_tahapan * 100
         )
 
-    st.caption(
-        "Hasil klasifikasi mengikuti ketentuan Tabel 4 jurnal."
-    )
+        gestural = (
+            jawaban_prompt.count("Gestural")
+            / total_tahapan * 100
+        )
+
+        verbal = (
+            jawaban_prompt.count("Verbal")
+            / total_tahapan * 100
+        )
+
+        # Fakta awal Forward Chaining
+
+        fakta_awal = [
+            item["kode"]
+            for item, jawaban in zip(tahapan, jawaban_prompt)
+            if jawaban != "Tidak diisi"
+        ]
+
+        aturan = aturan_aktivitas[nama_aktivitas]
+
+        hasil_fakta, aturan_digunakan, kesimpulan = (
+            forward_chaining(fakta_awal, aturan)
+        )
+
+        st.divider()
+        st.header("Hasil Pemeriksaan")
+
+        # ---------------------------------
+        # 1. HASIL ANALISIS AKTIVITAS
+        # ---------------------------------
+
+        st.subheader("1. Hasil Analisis Aktivitas")
+
+        st.write(f"**Aktivitas:** {nama_aktivitas}")
+
+        st.write(f"**Total tahapan:** {total_tahapan}")
+
+        st.write(
+            f"**Tahapan yang diisi:** "
+            f"{len(fakta_awal)} dari {total_tahapan}"
+        )
+
+        st.write(
+            f"**Tahapan tidak diisi:** "
+            f"{jawaban_prompt.count('Tidak diisi')}"
+        )
+
+        st.subheader("Persentase Jenis Bantuan")
+
+        hasil_persentase = pd.DataFrame({
+            "Jenis Bantuan": [
+                "Physical",
+                "Gestural",
+                "Verbal"
+            ],
+            "Persentase": [
+                round(physical, 2),
+                round(gestural, 2),
+                round(verbal, 2)
+            ]
+        })
+
+        st.dataframe(
+            hasil_persentase,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        # ---------------------------------
+        # 2. HASIL KLASIFIKASI
+        # ---------------------------------
+
+        st.subheader("2. Hasil Klasifikasi")
+
+        if "Displaying Classification Result" in hasil_fakta:
+
+            hasil_klasifikasi = klasifikasi_kemandirian(
+                physical,
+                gestural,
+                verbal
+            )
+
+            nama_kategori = {
+                "TO1": "Mandiri (Independent)",
+                "TO2": "Mandiri Sebagian (Partially Independent)",
+                "TO3": "Bergantung pada Bantuan (Dependent)"
+            }
+
+            if hasil_klasifikasi:
+
+                for hasil in hasil_klasifikasi:
+
+                    st.success(
+                        f"Tingkat Kemandirian: "
+                        f"{nama_kategori[hasil]}"
+                    )
+
+            else:
+
+                st.info(
+                    "Tidak ada kategori yang terpenuhi."
+                )
+
+        else:
+
+            st.warning(
+                "Aktivitas belum mencapai tahap klasifikasi."
+            )
+
+        st.caption(
+            "Hasil klasifikasi diperoleh melalui proses "
+            "Forward Chaining dan ketentuan Tabel 4 jurnal."
+        )
